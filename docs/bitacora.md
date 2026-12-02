@@ -2,8 +2,8 @@
 
 ## Estado actual
 - **Fase activa:** 2 – Gateway WhatsApp
-- **Rama activa:** fase-2-gateway
-- **Siguiente paso:** Prueba local por WhatsApp con túnel (usuario instala cloudflared); luego deploy Cloud Run.
+- **Rama activa:** main
+- **Siguiente paso:** Usuario configura webhook en Meta (paso D) y prueba E2E por WhatsApp.
 - **Bloqueos:** ninguno.
 
 ## Checklist por fase
@@ -37,8 +37,9 @@
 - [x] Invocación a agente: modo `local` (API ADK) y `remote` (Agent Runtime `:query`/`:streamQuery`, sesión por teléfono, TTL 24 h; contrato de sesiones verificado)
 - [x] Respuesta vía Graph API (normaliza 521→52 para México)
 - [x] Secretos en Secret Manager (env en Cloud Run o lectura directa en local)
-- [ ] Prueba local con túnel cloudflared (docs/meta-whatsapp-setup.md §E)
-- [ ] Despliegue Cloud Run + webhook configurado en Meta
+- [~] Prueba local con túnel: descartada (se prueba directo lo desplegado)
+- [x] Despliegue Cloud Run `whatsapp-gateway` → https://whatsapp-gateway-826874368445.us-central1.run.app
+- [ ] Webhook configurado en Meta
 - [ ] Prueba E2E con criterios de aceptación §8
 
 ## Registro de sesiones
@@ -79,3 +80,9 @@
 - Fase 1 cerrada (usuario probó CLI A2A y playground de consola).
 - Gateway en `gateway/` (FastAPI): main, whatsapp, agent_client, config; Dockerfile; venv en `~/.venvs/agente-citas-gateway`.
 - Pendiente Cloud Run: BackgroundTasks requiere `--no-cpu-throttling` (o CPU siempre asignada) y `max-instances=1` por dedupe en memoria.
+- Merge `fase-2-gateway` → `develop` → `main`.
+- SA `gateway-sa`: secretAccessor (solo los 3 secretos), aiplatform.user, logging.logWriter.
+- `roles/run.builder` a la SA default de Compute (necesario para `gcloud run deploy --source` en proyecto nuevo).
+- Cloud Run: min 0 / max 1 instancias, `--no-cpu-throttling`, público, modo `remote`.
+- Smoke test: verify token correcto 200, incorrecto 403, POST sin firma 401.
+- Pendiente menor: `/healthz` está reservado por Cloud Run (404) → renombrar a `/health` en el próximo deploy.
