@@ -1,10 +1,10 @@
 # Bitácora del proyecto
 
 ## Estado actual
-- **Fase activa:** 0 – Bases
-- **Rama activa:** develop
-- **Siguiente paso:** Corregir ADC local; obtener credenciales Meta (docs/meta-whatsapp-setup.md); responder pendientes del requerimiento §9; iniciar Fase 1 (spec del agente).
-- **Bloqueos:** ADC local impersona una SA de otro proyecto (ver 2026-12-02).
+- **Fase activa:** 1 – Agente (Meta en paralelo por el usuario)
+- **Rama activa:** fase-1-agente
+- **Siguiente paso:** Aprobar despliegue a Agent Runtime (merge a develop → main) y desplegar.
+- **Bloqueos:** ninguno.
 
 ## Checklist por fase
 
@@ -12,19 +12,21 @@
 - [x] gcloud autenticado como eduardollamas95@gmail.com, proyecto `citas-medicas-516517` (billing activo)
 - [x] APIs habilitadas: aiplatform, run, cloudbuild, artifactregistry, secretmanager, calendar-json, iam, iamcredentials, cloudresourcemanager
 - [x] Estructura de docs, metodología y bitácora
-- [x] Ramas `main` y `develop`
-- [ ] ADC local con la cuenta personal (`gcloud auth application-default login`)
-- [ ] App Meta + número de prueba + token permanente (System User) + App Secret
-- [ ] Calendario del dentista definido (cuenta y calendario a compartir con la SA)
-- [ ] Pendientes del requerimiento §9 confirmados
+- [x] Ramas `main` y `develop` (push a GitHub vía alias SSH `github.com-personal`)
+- [x] ADC local con la cuenta personal + quota project
+- [x] App Meta + número de prueba + token permanente (System User) + App Secret; 3 secretos en Secret Manager
+- [x] Calendario del dentista definido: "Dentistika" en eduardollamas95@gmail.com
+- [x] Calendario compartido con la SA y verificado (lectura, freeBusy, crear/borrar evento)
+- [x] Pendientes §9: L-V, America/Mazatlan (Culiacán), anticipación mín. 24 h, consultorio "Dentistika" (dirección/teléfono ficticios). Supuestos: máx. 30 días, sin festivos
 
 ### Fase 1 – Agente (rama `fase-1-agente`)
-- [ ] Spec `.agents-cli-spec.md` aprobada
-- [ ] Scaffold con agents-cli (`agent/`, ADK Python, target Agent Runtime)
-- [ ] SA del agente + calendario compartido
-- [ ] Tools: `get_availability`, `book_appointment`, `clinic_info` + tests
-- [ ] Prompt/instrucción del agente
-- [ ] Evals con umbral acordado
+- [x] Spec `.agents-cli-spec.md` aprobada (movida a `agent/`)
+- [x] Scaffold con agents-cli (`agent/`, ADK Python, target Agent Runtime)
+- [x] SA `agente-citas-sa` creada (TokenCreator para el usuario)
+- [x] Calendario compartido con la SA
+- [x] Tools: `get_availability`, `book_appointment`, `clinic_info` + 24 tests unitarios
+- [x] Prompt/instrucción del agente (fecha actual inyectada)
+- [x] Evals: principal 3/3 (1.00), reglas 4/4 (1.00)
 - [ ] Despliegue a Agent Runtime (con aprobación)
 
 ### Fase 2 – Gateway WhatsApp (rama `fase-2-gateway`)
@@ -42,3 +44,20 @@
 - Definida metodología (docs/metodologia.md), estructura, ramas y bitácora.
 - Creada guía de Meta (docs/meta-whatsapp-setup.md).
 - **Hallazgo:** ADC (`application_default_credentials.json`) impersona `sdhmvp-back@shd-datalake-dev` (otro proyecto). Debe regenerarse antes de desarrollo local.
+
+### 2026-12-02 – Sesión 1 (cont.)
+- Push de `main` y `develop`; remote cambiado a `git@github.com-personal:...` (la llave por defecto es la cuenta de trabajo).
+- Creada rama `fase-1-agente`.
+- Creada SA `agente-citas-sa@citas-medicas-516517.iam.gserviceaccount.com`.
+- Borrador de spec en `.agents-cli-spec.md` (pendiente aprobación).
+- ADC corregido (cuenta personal, quota project `citas-medicas-516517`).
+- CALENDAR_ID: `6a203ebe0592f00e0e0f672b43c5a44445828fe4fa5f4ceb4cf371ac8b0d77b6@group.calendar.google.com` (TZ America/Mazatlan). SA verificada con lectura y escritura.
+
+### 2026-12-02 – Sesión 1 (Fase 1)
+- Scaffold `agent/` (adk_python, agent_runtime, identidad SA). Modelo `gemini-3.8-flash`.
+- Código: `config.py`, `scheduling.py` (reglas puras), `calendar_client.py` (REST + impersonación de SA), `tools.py`.
+- E2E local: agendó cita real "Juan Pérez Prueba" lun 7-dic 10:00 (queda en el calendario como evidencia).
+- Venv movido a `~/.venvs/agente-citas-agent` (`UV_PROJECT_ENVIRONMENT`): en `/mnt/c` el servidor tardaba >30 s.
+- Evals: se otorgó `roles/aiplatform.user` al service agent `gcp-sa-vertex-eval` (403 en autorater).
+  `multi_turn_task_success` da 500 en casos sin tool calls y asume que el objetivo es reservar → casos de reglas en suite aparte con juez local.
+- Nota: casos de eval con fecha fija 2026-12-14; actualizar cuando caduque.

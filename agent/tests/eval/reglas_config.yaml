@@ -1,0 +1,11 @@
+# Reglas de negocio y comportamiento (rúbricas por caso, juez local).
+# Uso: agents-cli eval run --dataset tests/eval/datasets/reglas-dataset.json --config tests/eval/reglas_config.yaml
+metrics_to_run:
+  - reglas_rubricas
+
+thresholds:
+  reglas_rubricas: 0.9
+
+custom_metrics:
+  - name: reglas_rubricas
+    custom_function_file: rubric_judge.py
