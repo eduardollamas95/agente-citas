@@ -1,9 +1,9 @@
 # Bitácora del proyecto
 
 ## Estado actual
-- **Fase activa:** 0 – Bases
-- **Rama activa:** develop
-- **Siguiente paso:** Corregir ADC local; obtener credenciales Meta (docs/meta-whatsapp-setup.md); responder pendientes del requerimiento §9; iniciar Fase 1 (spec del agente).
+- **Fase activa:** 1 – Agente (Meta en paralelo por el usuario)
+- **Rama activa:** fase-1-agente
+- **Siguiente paso:** Aprobar spec `.agents-cli-spec.md`; compartir calendario Dentistika con la SA y obtener CALENDAR_ID; corregir ADC; scaffold.
 - **Bloqueos:** ADC local impersona una SA de otro proyecto (ver 2026-12-02).
 
 ## Checklist por fase
@@ -12,16 +12,18 @@
 - [x] gcloud autenticado como eduardollamas95@gmail.com, proyecto `citas-medicas-516517` (billing activo)
 - [x] APIs habilitadas: aiplatform, run, cloudbuild, artifactregistry, secretmanager, calendar-json, iam, iamcredentials, cloudresourcemanager
 - [x] Estructura de docs, metodología y bitácora
-- [x] Ramas `main` y `develop`
+- [x] Ramas `main` y `develop` (push a GitHub vía alias SSH `github.com-personal`)
 - [ ] ADC local con la cuenta personal (`gcloud auth application-default login`)
 - [ ] App Meta + número de prueba + token permanente (System User) + App Secret
-- [ ] Calendario del dentista definido (cuenta y calendario a compartir con la SA)
-- [ ] Pendientes del requerimiento §9 confirmados
+- [x] Calendario del dentista definido: "Dentistika" en eduardollamas95@gmail.com
+- [ ] Calendario compartido con la SA y verificado
+- [x] Pendientes §9: L-V, America/Mazatlan (Culiacán), anticipación mín. 24 h, consultorio "Dentistika" (dirección/teléfono ficticios). Supuestos: máx. 30 días, sin festivos
 
 ### Fase 1 – Agente (rama `fase-1-agente`)
 - [ ] Spec `.agents-cli-spec.md` aprobada
 - [ ] Scaffold con agents-cli (`agent/`, ADK Python, target Agent Runtime)
-- [ ] SA del agente + calendario compartido
+- [x] SA `agente-citas-sa` creada (TokenCreator para el usuario)
+- [ ] Calendario compartido con la SA
 - [ ] Tools: `get_availability`, `book_appointment`, `clinic_info` + tests
 - [ ] Prompt/instrucción del agente
 - [ ] Evals con umbral acordado
@@ -42,3 +44,9 @@
 - Definida metodología (docs/metodologia.md), estructura, ramas y bitácora.
 - Creada guía de Meta (docs/meta-whatsapp-setup.md).
 - **Hallazgo:** ADC (`application_default_credentials.json`) impersona `sdhmvp-back@shd-datalake-dev` (otro proyecto). Debe regenerarse antes de desarrollo local.
+
+### 2026-12-02 – Sesión 1 (cont.)
+- Push de `main` y `develop`; remote cambiado a `git@github.com-personal:...` (la llave por defecto es la cuenta de trabajo).
+- Creada rama `fase-1-agente`.
+- Creada SA `agente-citas-sa@citas-medicas-516517.iam.gserviceaccount.com`.
+- Borrador de spec en `.agents-cli-spec.md` (pendiente aprobación).
