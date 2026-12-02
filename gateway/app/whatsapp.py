@@ -69,3 +69,17 @@ async def send_text(client: httpx.AsyncClient, *, token: str, phone_number_id: s
     resp = await client.post(url, json=payload, headers={"Authorization": f"Bearer {token}"})
     if resp.status_code >= 400:
         log.error("Graph API %s: %s", resp.status_code, resp.text[:300])
+
+
+async def mark_read_typing(client: httpx.AsyncClient, *, token: str, phone_number_id: str,
+                           version: str, message_id: str) -> None:
+    """Marca el mensaje como leído y muestra "escribiendo…" (hasta 25 s o hasta responder)."""
+    url = f"https://graph.facebook.com/{version}/{phone_number_id}/messages"
+    payload = {"messaging_product": "whatsapp", "status": "read", "message_id": message_id,
+               "typing_indicator": {"type": "text"}}
+    try:
+        resp = await client.post(url, json=payload, headers={"Authorization": f"Bearer {token}"})
+        if resp.status_code >= 400:
+            log.warning("Typing indicator %s: %s", resp.status_code, resp.text[:200])
+    except httpx.HTTPError as exc:
+        log.warning("Typing indicator falló: %s", exc)
