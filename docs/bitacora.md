@@ -3,7 +3,7 @@
 ## Estado actual
 - **Fase activa:** 2 – Gateway WhatsApp
 - **Rama activa:** main
-- **Siguiente paso:** Usuario prueba latencia por WhatsApp. ⚠️ Agent Runtime con min 1 instancia (~$3 USD/día): regresar a 0 o programar horario al terminar pruebas.
+- **Siguiente paso:** Cerrar Fase 2 (criterios §8 cumplidos). Recursos en reposo: Agent Runtime min 0, Cloud Run min 0.
 - **Bloqueos:** ninguno.
 
 ## Checklist por fase
@@ -104,3 +104,8 @@
 - Gateway: marca leído + indicador "escribiendo…" (Graph API `typing_indicator`); `/healthz` → `/health`.
 - Gateway Cloud Run se mantiene min 0. Evals no re-ejecutadas (regla de costos); unit tests 24 + 15 OK.
 - Desplegados ambos desde `main`.
+
+### 2026-12-02 – Resultado de latencia y bajada de recursos
+- Pruebas del usuario con 2 números (min 1 instancia + thinking LOW + typing): mensajes típicos **3–6.5 s** (antes 3.5–17 s).
+- Primer mensaje tras el redeploy: ~30 s → el `AdkApp` se inicializa en la 1.ª petición aunque haya instancia mínima. Mejora futura: inicializar al arrancar (warm-up).
+- Agent Runtime regresado a `--min-instances 0` (redeploy desde main). Cloud Run ya estaba en min 0. Costo en reposo ≈ 0 (salvo almacenamiento de imágenes y secretos, centavos).
