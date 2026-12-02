@@ -3,7 +3,7 @@
 ## Estado actual
 - **Fase activa:** 2 – Gateway WhatsApp
 - **Rama activa:** main
-- **Siguiente paso:** Diagnóstico de latencia (instrumentar gateway/agente) → decidir mejoras.
+- **Siguiente paso:** Usuario prueba latencia por WhatsApp. ⚠️ Agent Runtime con min 1 instancia (~$3 USD/día): regresar a 0 o programar horario al terminar pruebas.
 - **Bloqueos:** ninguno.
 
 ## Checklist por fase
@@ -98,3 +98,9 @@
 - Overhead gateway: sesiones ~0.3–0.5 s; envío Graph ~1 s.
 - Solo 1 traza exportada a Cloud Trace; "Failed to export metrics 403" (SA sin monitoring.metricWriter).
 - 429 en callbacks de estado de Meta (max-instances=1); Meta reintenta, sin impacto al usuario.
+
+### 2026-12-02 – Mejoras de latencia (rama `fase-2-latencia`)
+- Agente: `thinking_level=LOW`; Agent Runtime `--min-instances 1` (≈ $2.9–3.4 USD/24 h; 1 vCPU/4 GiB).
+- Gateway: marca leído + indicador "escribiendo…" (Graph API `typing_indicator`); `/healthz` → `/health`.
+- Gateway Cloud Run se mantiene min 0. Evals no re-ejecutadas (regla de costos); unit tests 24 + 15 OK.
+- Desplegados ambos desde `main`.
