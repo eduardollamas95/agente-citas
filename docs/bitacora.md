@@ -3,7 +3,7 @@
 ## Estado actual
 - **Fase activa:** 2 – Gateway WhatsApp
 - **Rama activa:** main
-- **Siguiente paso:** Usuario configura webhook en Meta (paso D) y prueba E2E por WhatsApp.
+- **Siguiente paso:** Diagnóstico de latencia (instrumentar gateway/agente) → decidir mejoras.
 - **Bloqueos:** ninguno.
 
 ## Checklist por fase
@@ -39,8 +39,8 @@
 - [x] Secretos en Secret Manager (env en Cloud Run o lectura directa en local)
 - [~] Prueba local con túnel: descartada (se prueba directo lo desplegado)
 - [x] Despliegue Cloud Run `whatsapp-gateway` → https://whatsapp-gateway-826874368445.us-central1.run.app
-- [ ] Webhook configurado en Meta
-- [ ] Prueba E2E con criterios de aceptación §8
+- [x] Webhook configurado en Meta
+- [x] Prueba E2E por WhatsApp: cita creada en Calendar (usuario)
 
 ## Registro de sesiones
 
@@ -86,3 +86,15 @@
 - Cloud Run: min 0 / max 1 instancias, `--no-cpu-throttling`, público, modo `remote`.
 - Smoke test: verify token correcto 200, incorrecto 403, POST sin firma 401.
 - Pendiente menor: `/healthz` está reservado por Cloud Run (404) → renombrar a `/health` en el próximo deploy.
+
+### 2026-12-02 – Diagnóstico inicial de latencia (logs existentes)
+| Msg | Webhook→respuesta | Agente | Nota |
+|---|---|---|---|
+| 1 | 54.7 s | ~3 s | Arranque en frío de Agent Runtime (~34 s contenedor + ~16 s 1.ª petición) |
+| 2 | 7.7 s | ~6.2 s | 2 llamadas LLM (tool) |
+| 3 | 3.5 s | ~2.5 s | 1 llamada LLM |
+| 4 | 17.3 s | ~16 s | Sin desglose (¿tool Calendar o LLM lento?) |
+| 5 | 6.2 s | ~4.7 s | 2 llamadas LLM ~2.4 s c/u |
+- Overhead gateway: sesiones ~0.3–0.5 s; envío Graph ~1 s.
+- Solo 1 traza exportada a Cloud Trace; "Failed to export metrics 403" (SA sin monitoring.metricWriter).
+- 429 en callbacks de estado de Meta (max-instances=1); Meta reintenta, sin impacto al usuario.
