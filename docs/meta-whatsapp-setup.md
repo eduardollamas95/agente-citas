@@ -52,3 +52,21 @@ El token temporal de *API Setup* expira en ~24 h; para el demo usar uno de Syste
 
 ## Secretos creados (Secret Manager, `citas-medicas-516517`)
 `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (creados por el usuario 2026-12-02).
+
+## E. Prueba local (agente local + gateway local + túnel)
+Tres terminales:
+```bash
+# 1) Agente (puerto 8000)
+cd agent && export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/agente-citas-agent
+uv run uvicorn app.fast_api_app:app --port 8000
+
+# 2) Gateway (puerto 8080, AGENT_MODE=local en gateway/.env)
+cd gateway && export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/agente-citas-gateway
+uv run uvicorn app.main:app --port 8080 --env-file .env
+
+# 3) Túnel público temporal
+cloudflared tunnel --url http://localhost:8080
+```
+En Meta (paso D): Callback URL `https://<subdominio>.trycloudflare.com/webhook`, verify token:
+`gcloud secrets versions access latest --secret=WHATSAPP_VERIFY_TOKEN --project=citas-medicas-516517`.
+La URL de cloudflared cambia en cada arranque → actualizar el webhook en Meta.

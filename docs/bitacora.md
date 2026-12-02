@@ -1,9 +1,9 @@
 # Bitácora del proyecto
 
 ## Estado actual
-- **Fase activa:** 1 – Agente (prueba del despliegue por el usuario) → luego Fase 2
-- **Rama activa:** main
-- **Siguiente paso:** Usuario prueba el agente desplegado; luego crear `fase-2-gateway`.
+- **Fase activa:** 2 – Gateway WhatsApp
+- **Rama activa:** fase-2-gateway
+- **Siguiente paso:** Prueba local por WhatsApp con túnel (usuario instala cloudflared); luego deploy Cloud Run.
 - **Bloqueos:** ninguno.
 
 ## Checklist por fase
@@ -28,12 +28,16 @@
 - [x] Prompt/instrucción del agente (fecha actual inyectada)
 - [x] Evals: principal 3/3 (1.00), reglas 4/4 (1.00)
 - [x] Despliegue a Agent Runtime (merge develop→main)
-- [ ] Prueba mínima del agente desplegado (la hace el usuario)
+- [x] Prueba mínima del agente desplegado (usuario: CLI A2A y playground de consola OK)
+- ✅ **Fase 1 cerrada**
 
 ### Fase 2 – Gateway WhatsApp (rama `fase-2-gateway`)
-- [ ] Webhook FastAPI: verificación GET, firma `X-Hub-Signature-256`, 200 inmediato, dedupe `message.id`
-- [ ] Invocación a Agent Runtime (session por teléfono) y respuesta vía Graph API
-- [ ] Secretos en Secret Manager
+- [x] Webhook FastAPI: verificación GET, firma `X-Hub-Signature-256`, 200 inmediato (BackgroundTasks), dedupe `message.id`, lock por teléfono
+- [x] 15 tests unitarios del gateway
+- [x] Invocación a agente: modo `local` (API ADK) y `remote` (Agent Runtime `:query`/`:streamQuery`, sesión por teléfono, TTL 24 h; contrato de sesiones verificado)
+- [x] Respuesta vía Graph API (normaliza 521→52 para México)
+- [x] Secretos en Secret Manager (env en Cloud Run o lectura directa en local)
+- [ ] Prueba local con túnel cloudflared (docs/meta-whatsapp-setup.md §E)
 - [ ] Despliegue Cloud Run + webhook configurado en Meta
 - [ ] Prueba E2E con criterios de aceptación §8
 
@@ -70,3 +74,8 @@
 - Roles a `agente-citas-sa`: aiplatform.user, logging.logWriter, cloudtrace.agent, serviceUsageConsumer, TokenCreator sobre sí misma.
 - Desplegado en Agent Runtime: `projects/826874368445/locations/us-central1/reasoningEngines/7048475639828971520` (SA agente-citas-sa, min_instances 0).
 - Fase 2 acordada: gateway primero en local (agente local + túnel cloudflared), luego Cloud Run.
+
+### 2026-12-02 – Sesión 1 (Fase 2)
+- Fase 1 cerrada (usuario probó CLI A2A y playground de consola).
+- Gateway en `gateway/` (FastAPI): main, whatsapp, agent_client, config; Dockerfile; venv en `~/.venvs/agente-citas-gateway`.
+- Pendiente Cloud Run: BackgroundTasks requiere `--no-cpu-throttling` (o CPU siempre asignada) y `max-instances=1` por dedupe en memoria.
