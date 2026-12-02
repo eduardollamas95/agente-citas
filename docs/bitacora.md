@@ -1,9 +1,9 @@
 # Bitácora del proyecto
 
 ## Estado actual
-- **Fase activa:** 1 – Agente (Meta en paralelo por el usuario)
-- **Rama activa:** fase-1-agente
-- **Siguiente paso:** Aprobar despliegue a Agent Runtime (merge a develop → main) y desplegar.
+- **Fase activa:** 1 – Agente (prueba del despliegue por el usuario) → luego Fase 2
+- **Rama activa:** main
+- **Siguiente paso:** Usuario prueba el agente desplegado; luego crear `fase-2-gateway`.
 - **Bloqueos:** ninguno.
 
 ## Checklist por fase
@@ -27,7 +27,8 @@
 - [x] Tools: `get_availability`, `book_appointment`, `clinic_info` + 24 tests unitarios
 - [x] Prompt/instrucción del agente (fecha actual inyectada)
 - [x] Evals: principal 3/3 (1.00), reglas 4/4 (1.00)
-- [ ] Despliegue a Agent Runtime (con aprobación)
+- [x] Despliegue a Agent Runtime (merge develop→main)
+- [ ] Prueba mínima del agente desplegado (la hace el usuario)
 
 ### Fase 2 – Gateway WhatsApp (rama `fase-2-gateway`)
 - [ ] Webhook FastAPI: verificación GET, firma `X-Hub-Signature-256`, 200 inmediato, dedupe `message.id`
@@ -61,3 +62,11 @@
 - Evals: se otorgó `roles/aiplatform.user` al service agent `gcp-sa-vertex-eval` (403 en autorater).
   `multi_turn_task_success` da 500 en casos sin tool calls y asume que el objetivo es reservar → casos de reglas en suite aparte con juez local.
 - Nota: casos de eval con fecha fija 2026-12-14; actualizar cuando caduque.
+
+### 2026-12-02 – Sesión 1 (cierre Fase 1)
+- Reglas de control de costos agregadas a CLAUDE.md (evals solo con aprobación, 1–2 casos).
+- Meta: IDs registrados; 3 secretos creados por el usuario.
+- Merge `fase-1-agente` → `develop` → `main`.
+- Roles a `agente-citas-sa`: aiplatform.user, logging.logWriter, cloudtrace.agent, serviceUsageConsumer, TokenCreator sobre sí misma.
+- Desplegado en Agent Runtime: `projects/826874368445/locations/us-central1/reasoningEngines/7048475639828971520` (SA agente-citas-sa, min_instances 0).
+- Fase 2 acordada: gateway primero en local (agente local + túnel cloudflared), luego Cloud Run.
