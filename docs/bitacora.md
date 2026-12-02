@@ -14,7 +14,7 @@
 - [x] Estructura de docs, metodología y bitácora
 - [x] Ramas `main` y `develop` (push a GitHub vía alias SSH `github.com-personal`)
 - [x] ADC local con la cuenta personal + quota project
-- [ ] App Meta + número de prueba + token permanente (System User) + App Secret
+- [x] App Meta + número de prueba + token permanente (System User) + App Secret; 3 secretos en Secret Manager
 - [x] Calendario del dentista definido: "Dentistika" en eduardollamas95@gmail.com
 - [x] Calendario compartido con la SA y verificado (lectura, freeBusy, crear/borrar evento)
 - [x] Pendientes §9: L-V, America/Mazatlan (Culiacán), anticipación mín. 24 h, consultorio "Dentistika" (dirección/teléfono ficticios). Supuestos: máx. 30 días, sin festivos
