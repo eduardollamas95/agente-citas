@@ -40,7 +40,7 @@ agente-citas/
 ```
 main      ← solo lo desplegado en GCP (dev)
 develop   ← integración
-fase-1-agente, fase-2-gateway  ← trabajo de cada fase (desde develop)
+fase-1-agente, fase-2-gateway, fase-2-latencia  ← trabajo de cada fase/mejora (desde develop)
 ```
 
 - Trabajo en la rama de la fase → merge `--no-ff` a `develop` al cerrar la fase → merge a `main` justo antes de desplegar.
@@ -58,3 +58,6 @@ fase-1-agente, fase-2-gateway  ← trabajo de cada fase (desde develop)
 2. (Fase 1) Evals del agente cumplen el umbral acordado.
 3. Bitácora actualizada y rama integrada a `develop`.
 4. Despliegue solo con aprobación explícita.
+
+## 6. Control de costos
+Ver `CLAUDE.md` → *Control de costos GCP*: evals con LLM-judge solo con aprobación (1–2 casos), recursos en min 0 salvo pruebas acordadas.

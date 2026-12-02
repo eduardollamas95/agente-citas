@@ -34,8 +34,12 @@ El token temporal de *API Setup* expira en ~24 h; para el demo usar uno de Syste
 
 ## D. Webhook (Fase 2, requiere gateway desplegado)
 1. App → **WhatsApp → Configuration → Webhook → Edit**.
-2. Callback URL: `https://<cloud-run-url>/webhook` · Verify token: `WHATSAPP_VERIFY_TOKEN`.
+2. Callback URL: `https://whatsapp-gateway-826874368445.us-central1.run.app/webhook` · Verify token: `gcloud secrets versions access latest --secret=WHATSAPP_VERIFY_TOKEN --project=citas-medicas-516517`.
+   - Ruta en el panel nuevo: **Casos de uso → Personalizar → Configuración → Webhook**.
 3. **Webhook fields → Subscribe** a `messages`.
+
+## F. Agregar otro número de prueba
+**Configuración de la API → Para → Administrar lista de números de teléfono** → agregar y verificar con el código (máx. 5).
 
 ## Notas
 - El paciente escribe primero → se abre la ventana de 24 h y el agente puede responder texto libre (no requiere plantillas).
@@ -53,7 +57,8 @@ El token temporal de *API Setup* expira en ~24 h; para el demo usar uno de Syste
 ## Secretos creados (Secret Manager, `citas-medicas-516517`)
 `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (creados por el usuario 2026-12-02).
 
-## E. Prueba local (agente local + gateway local + túnel)
+## E. (Opcional) Prueba local (agente local + gateway local + túnel)
+> No usado en el demo: se probó directo contra lo desplegado.
 Tres terminales:
 ```bash
 # 1) Agente (puerto 8000)

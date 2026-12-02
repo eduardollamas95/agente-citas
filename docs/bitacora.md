@@ -1,10 +1,42 @@
 # Bitácora del proyecto
 
 ## Estado actual
-- **Fase activa:** 2 – Gateway WhatsApp
-- **Rama activa:** main
-- **Siguiente paso:** Cerrar Fase 2 (criterios §8 cumplidos). Recursos en reposo: Agent Runtime min 0, Cloud Run min 0.
+- **Fase activa:** ninguna — **Demo completo (Fases 0, 1 y 2 cerradas, 2026-12-02)**
+- **Rama activa:** develop (sincronizada con main)
+- **Siguiente paso:** elegir del *Backlog* abajo.
 - **Bloqueos:** ninguno.
+
+## Recursos desplegados (dev)
+| Recurso | Identificador | Escala |
+|---|---|---|
+| Agent Runtime | `projects/826874368445/locations/us-central1/reasoningEngines/7048475639828971520` | min 0 / max 10, 1 vCPU, 4 GiB |
+| Cloud Run gateway | `whatsapp-gateway` → https://whatsapp-gateway-826874368445.us-central1.run.app/webhook | min 0 / max 1, CPU siempre asignada |
+| SA agente | `agente-citas-sa@citas-medicas-516517.iam.gserviceaccount.com` | Calendar (compartido) + Gemini |
+| SA gateway | `gateway-sa@citas-medicas-516517.iam.gserviceaccount.com` | 3 secretos + invocar agente |
+| Secretos | `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | Secret Manager |
+| Meta | App 1647928223468551, número de prueba +1 555 141 0769 | Webhook → Cloud Run |
+
+**Cómo redesplegar** (siempre desde `main`, con aprobación):
+- Agente: `cd agent && agents-cli deploy --project citas-medicas-516517 --service-account agente-citas-sa@citas-medicas-516517.iam.gserviceaccount.com --min-instances 0`
+- Gateway: `gcloud run deploy whatsapp-gateway --source gateway --project citas-medicas-516517 --region us-central1 --quiet` (conserva env vars, secretos y escala)
+
+## Backlog / próximos pasos (priorizar en la siguiente sesión)
+**Pendientes técnicos**
+1. Warm-up del agente: inicializar `AdkApp`/sesiones al arrancar (1.er mensaje ~30–50 s en frío).
+2. Cachear `session_id` por teléfono en el gateway (ahorra ~0.4 s por mensaje).
+3. Trazas incompletas en Cloud Trace (solo 1 de 5) + `roles/monitoring.metricWriter` a `agente-citas-sa` (error 403 de métricas).
+4. Logs de tiempo por etapa en gateway/tools (instrumentación para diagnóstico fino).
+5. Dedupe en memoria obliga a `max-instances=1` (429 en callbacks de estado de Meta) → Firestore o ignorar `statuses` antes de encolar si se escala.
+6. Casos de eval con fecha fija 2026-12-14: actualizar cuando caduque.
+7. Opcional: reducir memoria del agente a 2 GiB (menor costo si se usa instancia mínima).
+
+**Por decidir con el usuario**
+- Instancia mínima en horario hábil (Cloud Scheduler) vs. siempre en frío.
+- Datos reales del consultorio (dirección/teléfono son ficticios) y días festivos.
+- Evolutivos del requerimiento: cancelar/reprogramar, recordatorios, seguridad Fase 2 (rate limit por número, guardrails anti prompt-injection, filtrado de PII en logs).
+- Paso a producción: número real de WhatsApp (verificación del negocio en Meta), CI/CD, alerta de presupuesto en Billing.
+
+**Datos de prueba en el calendario**: cita "Juan Pérez Prueba" (lun 7-dic 10:00) y las creadas por WhatsApp; borrar manualmente si se requiere (las "Paciente Eval" con `agent/scripts/cleanup_eval_events.py`).
 
 ## Checklist por fase
 
@@ -31,7 +63,7 @@
 - [x] Prueba mínima del agente desplegado (usuario: CLI A2A y playground de consola OK)
 - ✅ **Fase 1 cerrada**
 
-### Fase 2 – Gateway WhatsApp (rama `fase-2-gateway`)
+### Fase 2 – Gateway WhatsApp (ramas `fase-2-gateway`, `fase-2-latencia`)
 - [x] Webhook FastAPI: verificación GET, firma `X-Hub-Signature-256`, 200 inmediato (BackgroundTasks), dedupe `message.id`, lock por teléfono
 - [x] 15 tests unitarios del gateway
 - [x] Invocación a agente: modo `local` (API ADK) y `remote` (Agent Runtime `:query`/`:streamQuery`, sesión por teléfono, TTL 24 h; contrato de sesiones verificado)
@@ -40,7 +72,9 @@
 - [~] Prueba local con túnel: descartada (se prueba directo lo desplegado)
 - [x] Despliegue Cloud Run `whatsapp-gateway` → https://whatsapp-gateway-826874368445.us-central1.run.app
 - [x] Webhook configurado en Meta
-- [x] Prueba E2E por WhatsApp: cita creada en Calendar (usuario)
+- [x] Prueba E2E por WhatsApp: cita creada en Calendar (usuario, 2 números)
+- [x] Mejoras de latencia: thinking LOW, indicador "escribiendo…" (3–6.5 s por mensaje)
+- ✅ **Fase 2 cerrada**
 
 ## Registro de sesiones
 
@@ -109,3 +143,7 @@
 - Pruebas del usuario con 2 números (min 1 instancia + thinking LOW + typing): mensajes típicos **3–6.5 s** (antes 3.5–17 s).
 - Primer mensaje tras el redeploy: ~30 s → el `AdkApp` se inicializa en la 1.ª petición aunque haya instancia mínima. Mejora futura: inicializar al arrancar (warm-up).
 - Agent Runtime regresado a `--min-instances 0` (redeploy desde main). Cloud Run ya estaba en min 0. Costo en reposo ≈ 0 (salvo almacenamiento de imágenes y secretos, centavos).
+
+### 2026-12-02 – Cierre de sesión 1
+- Fase 2 cerrada: criterios de aceptación §8 cumplidos (cita E2E por WhatsApp, datos en Calendar, sin horarios inválidos, contexto mantenido).
+- Recursos en reposo (min 0). Backlog documentado arriba.
