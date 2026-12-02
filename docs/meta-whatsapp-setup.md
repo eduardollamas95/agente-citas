@@ -1,0 +1,50 @@
+# Credenciales de prueba – WhatsApp Cloud API (Meta)
+
+> Los nombres de menús pueden variar ligeramente en el portal de Meta.
+
+## A. Crear la app (Fase 0)
+1. Entrar a https://developers.facebook.com → **My Apps → Create App**.
+2. Caso de uso: **Connect with customers through WhatsApp** (o tipo *Business*).
+3. Asociar o crear un **Business Portfolio** (Meta Business Suite).
+4. En la app: **WhatsApp → API Setup**. Meta crea automáticamente:
+   - Un **número de prueba** (test number).
+   - Un **WhatsApp Business Account (WABA)** de prueba.
+5. Anotar:
+   - `PHONE_NUMBER_ID`
+   - `WABA_ID`
+6. En **To**, agregar tu número personal como destinatario de prueba (máx. 5) y verificarlo con el código que llega por WhatsApp.
+7. Probar con el botón **Send message** (plantilla `hello_world`).
+
+## B. Token permanente (System User)
+El token temporal de *API Setup* expira en ~24 h; para el demo usar uno de System User:
+1. https://business.facebook.com → **Settings → Users → System users → Add** (rol *Admin*).
+2. **Add assets** → asignar la **app** (control total) y la **WABA**.
+3. **Generate token** → seleccionar la app, expiración *Never*, permisos:
+   - `whatsapp_business_messaging`
+   - `whatsapp_business_management`
+4. Guardar como `WHATSAPP_TOKEN` (no se vuelve a mostrar).
+
+## C. App Secret y Verify Token
+- **App Secret:** App → **App settings → Basic → App secret** → `WHATSAPP_APP_SECRET` (valida `X-Hub-Signature-256`).
+- **Verify Token:** cadena aleatoria inventada por nosotros → `WHATSAPP_VERIFY_TOKEN`:
+  ```bash
+  openssl rand -hex 24
+  ```
+
+## D. Webhook (Fase 2, requiere gateway desplegado)
+1. App → **WhatsApp → Configuration → Webhook → Edit**.
+2. Callback URL: `https://<cloud-run-url>/webhook` · Verify token: `WHATSAPP_VERIFY_TOKEN`.
+3. **Webhook fields → Subscribe** a `messages`.
+
+## Notas
+- El paciente escribe primero → se abre la ventana de 24 h y el agente puede responder texto libre (no requiere plantillas).
+- Con número de prueba solo se puede conversar con los destinatarios registrados en el paso A.6.
+- **No** pegar tokens en el repo ni en el chat; se cargan a Secret Manager en Fase 2.
+
+## Datos a registrar (sin secretos)
+| Dato | Valor |
+|---|---|
+| App ID | |
+| PHONE_NUMBER_ID | |
+| WABA_ID | |
+| Número de prueba | |
