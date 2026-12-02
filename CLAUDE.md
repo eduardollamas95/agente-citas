@@ -17,6 +17,12 @@ Demo: agente de IA para agendar citas dentales por WhatsApp (ADK Python + Agent 
 - Secretos solo en Secret Manager / `.env` local (ignorado). Nunca en el repo.
 - Agente: usar agents-cli (skills `google-agents-cli-*`); spec en `agent/.agents-cli-spec.md`.
 
+## Control de costos GCP (obligatorio)
+- Evaluaciones (`agents-cli eval run/grade`, juez LLM): **no ejecutarlas sin aprobación del usuario**. Preferir que el usuario las corra.
+- Si se aprueba: máximo 1–2 casos por corrida, sin `judge_model_sampling_count` > 1, sin `eval optimize`, `eval analyze` ni `dataset synthesize`.
+- Smoke tests con el modelo (`agents-cli run`): mínimos e indispensables; preferir tests unitarios (sin LLM).
+- No crear recursos GCP nuevos (deploys, Cloud Run, Terraform) sin aprobación explícita; preferir `min_instances: 0`.
+
 ## Entorno local (WSL)
 - El repo vive en `/mnt/c` (lento). Usar el venv en Linux FS antes de `uv`/`agents-cli` en `agent/`:
   `export UV_PROJECT_ENVIRONMENT=$HOME/.venvs/agente-citas-agent`
