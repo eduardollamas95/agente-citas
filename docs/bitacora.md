@@ -1,9 +1,9 @@
 # Bitácora del proyecto
 
 ## Estado actual
-- **Fase activa:** 1 – Agente (prueba del despliegue por el usuario) → luego Fase 2
-- **Rama activa:** main
-- **Siguiente paso:** Usuario prueba el agente desplegado; luego crear `fase-2-gateway`.
+- **Fase activa:** 2 – Gateway WhatsApp
+- **Rama activa:** fase-2-gateway
+- **Siguiente paso:** Código del gateway + tests unitarios; prueba local con túnel.
 - **Bloqueos:** ninguno.
 
 ## Checklist por fase
@@ -28,7 +28,8 @@
 - [x] Prompt/instrucción del agente (fecha actual inyectada)
 - [x] Evals: principal 3/3 (1.00), reglas 4/4 (1.00)
 - [x] Despliegue a Agent Runtime (merge develop→main)
-- [ ] Prueba mínima del agente desplegado (la hace el usuario)
+- [x] Prueba mínima del agente desplegado (usuario: CLI A2A y playground de consola OK)
+- ✅ **Fase 1 cerrada**
 
 ### Fase 2 – Gateway WhatsApp (rama `fase-2-gateway`)
 - [ ] Webhook FastAPI: verificación GET, firma `X-Hub-Signature-256`, 200 inmediato, dedupe `message.id`
