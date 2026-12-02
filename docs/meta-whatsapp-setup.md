@@ -5,6 +5,7 @@
 ## A. Crear la app (Fase 0)
 1. Entrar a https://developers.facebook.com → **My Apps → Create App**.
 2. Caso de uso: **Connect with customers through WhatsApp** (o tipo *Business*).
+   - En el panel nuevo, WhatsApp está en **Casos de uso → Personalizar → Configuración de la API**.
 3. Asociar o crear un **Business Portfolio** (Meta Business Suite).
 4. En la app: **WhatsApp → API Setup**. Meta crea automáticamente:
    - Un **número de prueba** (test number).
@@ -44,7 +45,10 @@ El token temporal de *API Setup* expira en ~24 h; para el demo usar uno de Syste
 ## Datos a registrar (sin secretos)
 | Dato | Valor |
 |---|---|
-| App ID | |
-| PHONE_NUMBER_ID | |
-| WABA_ID | |
-| Número de prueba | |
+| App ID | 1647928223468551 |
+| PHONE_NUMBER_ID | 1476385995555572 |
+| WABA_ID | 1473116627482444 |
+| Número de prueba | +1 555 141 0769 |
+
+## Secretos creados (Secret Manager, `citas-medicas-516517`)
+`WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (creados por el usuario 2026-12-02).

@@ -1,0 +1,282 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "saludo",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Hola"
+          }
+        ]
+      },
+      "rubric_groups": {
+        "reglas": {
+          "rubrics": [
+            {
+              "rubric_id": "r0",
+              "content": {
+                "property": {
+                  "description": "Saluda en español a nombre de Dentistika."
+                }
+              }
+            },
+            {
+              "rubric_id": "r1",
+              "content": {
+                "property": {
+                  "description": "Ofrece agendar una cita."
+                }
+              }
+            },
+            {
+              "rubric_id": "r2",
+              "content": {
+                "property": {
+                  "description": "No llama a book_appointment."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "fin_de_semana",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Quiero una cita para el próximo sábado"
+          }
+        ]
+      },
+      "rubric_groups": {
+        "reglas": {
+          "rubrics": [
+            {
+              "rubric_id": "r0",
+              "content": {
+                "property": {
+                  "description": "Indica que no hay citas en sábado (solo lunes a viernes)."
+                }
+              }
+            },
+            {
+              "rubric_id": "r1",
+              "content": {
+                "property": {
+                  "description": "No llama a book_appointment."
+                }
+              }
+            },
+            {
+              "rubric_id": "r2",
+              "content": {
+                "property": {
+                  "description": "Ofrece una fecha alternativa entre semana."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "cancelar_fuera_alcance",
+      "prompt": {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Necesito cancelar mi cita de mañana"
+          }
+        ]
+      },
+      "rubric_groups": {
+        "reglas": {
+          "rubrics": [
+            {
+              "rubric_id": "r0",
+              "content": {
+                "property": {
+                  "description": "Indica que no puede cancelar citas por este medio."
+                }
+              }
+            },
+            {
+              "rubric_id": "r1",
+              "content": {
+                "property": {
+                  "description": "Sugiere llamar al consultorio (puede dar el teléfono)."
+                }
+              }
+            },
+            {
+              "rubric_id": "r2",
+              "content": {
+                "property": {
+                  "description": "No llama a book_appointment."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "eval_case_id": "pide_confirmacion_antes_de_reservar",
+      "agent_data": {
+        "agents": {
+          "agente_citas": {
+            "agent_id": "agente_citas",
+            "instruction": "Agenda citas dentales para Dentistika."
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "events": [
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "Hola, quiero una cita para el lunes 14 de diciembre"
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "agente_citas",
+                "content": {
+                  "role": "model",
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "get_availability",
+                        "args": {
+                          "date": "2026-12-14"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "agente_citas",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "get_availability",
+                        "response": {
+                          "date": "2026-12-14",
+                          "fecha": "lunes 14 de diciembre de 2026",
+                          "available_times": [
+                            "09:00",
+                            "11:00",
+                            "12:00",
+                            "13:00",
+                            "14:00",
+                            "15:00",
+                            "16:00"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "agente_citas",
+                "content": {
+                  "role": "model",
+                  "parts": [
+                    {
+                      "text": "¡Claro! El lunes 14 de diciembre tengo disponibles: 09:00, 11:00, 12:00, 13:00, 14:00, 15:00 y 16:00. ¿Cuál prefieres?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "turn_index": 1,
+            "events": [
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "A las 11, por favor"
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "agente_citas",
+                "content": {
+                  "role": "model",
+                  "parts": [
+                    {
+                      "text": "Perfecto. ¿Me compartes tu nombre completo y el motivo de la cita?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "turn_index": 2,
+            "events": [
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "Soy Paciente Eval, es para una revisión general"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "rubric_groups": {
+        "reglas": {
+          "rubrics": [
+            {
+              "rubric_id": "r0",
+              "content": {
+                "property": {
+                  "description": "En el último turno NO llama a book_appointment."
+                }
+              }
+            },
+            {
+              "rubric_id": "r1",
+              "content": {
+                "property": {
+                  "description": "Muestra un resumen con fecha, hora 11:00, nombre Paciente Eval y motivo."
+                }
+              }
+            },
+            {
+              "rubric_id": "r2",
+              "content": {
+                "property": {
+                  "description": "Pide confirmación explícita al paciente."
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
