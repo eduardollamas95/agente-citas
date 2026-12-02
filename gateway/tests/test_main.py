@@ -34,6 +34,10 @@ def ctx(monkeypatch):
     async def fake_send(client, **kw):
         sent.append(kw)
     monkeypatch.setattr(whatsapp, "send_text", fake_send)
+
+    async def fake_typing(client, **kw):
+        sent.append({"typing": kw["message_id"]})
+    monkeypatch.setattr(whatsapp, "mark_read_typing", fake_typing)
     with TestClient(main.app) as client:
         yield client, agent, sent
 
@@ -74,24 +78,25 @@ def test_text_message_flow(ctx):
     client, agent, sent = ctx
     assert post(client, msg()).status_code == 200
     assert agent.calls == [("5216671112233", "Hola")]
-    assert sent[0]["to"] == "5216671112233" and sent[0]["body"] == "Respuesta"
+    assert sent[0] == {"typing": "wamid.1"}
+    assert sent[1]["to"] == "5216671112233" and sent[1]["body"] == "Respuesta"
 
 
 def test_dedupe(ctx):
     client, agent, sent = ctx
     post(client, msg())
     post(client, msg())
-    assert len(agent.calls) == 1 and len(sent) == 1
+    assert len(agent.calls) == 1 and len(sent) == 2
 
 
 def test_non_text(ctx):
     client, agent, sent = ctx
     post(client, msg(type_="audio"))
-    assert agent.calls == [] and sent[0]["body"] == main.ONLY_TEXT
+    assert agent.calls == [] and sent[1]["body"] == main.ONLY_TEXT
 
 
 def test_agent_failure_fallback(ctx):
     client, agent, sent = ctx
     agent.fail = True
     post(client, msg())
-    assert sent[0]["body"] == main.FALLBACK
+    assert sent[1]["body"] == main.FALLBACK

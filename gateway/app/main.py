@@ -66,7 +66,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="WhatsApp Gateway", lifespan=lifespan)
 
 
-@app.get("/healthz")
+@app.get("/health")
 async def healthz() -> dict:
     return {"status": "ok"}
 
@@ -97,6 +97,8 @@ async def handle_message(msg: whatsapp.IncomingMessage) -> None:
     s = get_settings()
     lock = State.locks.setdefault(msg.phone, asyncio.Lock())
     async with lock:  # un mensaje a la vez por paciente (misma sesión)
+        await whatsapp.mark_read_typing(State.http, token=s.whatsapp_token, phone_number_id=s.phone_number_id,
+                                        version=s.graph_api_version, message_id=msg.message_id)
         if msg.type != "text" or not msg.text:
             reply = ONLY_TEXT
         else:
