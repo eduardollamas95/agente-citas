@@ -1,30 +1,177 @@
 {
   "eval_cases": [
     {
-      "eval_case_id": "greeting",
+      "eval_case_id": "disponibilidad_varios_dias",
       "prompt": {
         "role": "user",
-        "parts": [{"text": "Hello, what can you help me with?"}]
+        "parts": [
+          {
+            "text": "¿Qué horarios tienen disponibles el próximo martes y el próximo miércoles?"
+          }
+        ]
       }
     },
     {
-      "eval_case_id": "weather_query",
+      "eval_case_id": "info_consultorio",
       "prompt": {
         "role": "user",
-        "parts": [{"text": "What's the weather like in San Francisco?"}]
+        "parts": [
+          {
+            "text": "¿Dónde están ubicados y a qué teléfono puedo llamar?"
+          }
+        ]
       }
     },
     {
-      "eval_case_id": "capital_lookup",
-      "prompt": {
-        "role": "user",
-        "parts": [{"text": "What is the capital of France?"}]
-      },
-      "reference": {
-        "response": {
-          "role": "model",
-          "parts": [{"text": "The capital of France is Paris."}]
-        }
+      "eval_case_id": "reserva_confirmada",
+      "agent_data": {
+        "agents": {
+          "agente_citas": {
+            "agent_id": "agente_citas",
+            "instruction": "Agenda citas dentales para Dentistika."
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "events": [
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "Hola, quiero una cita para el lunes 14 de diciembre"
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "agente_citas",
+                "content": {
+                  "role": "model",
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "get_availability",
+                        "args": {
+                          "date": "2026-12-14"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "agente_citas",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "get_availability",
+                        "response": {
+                          "date": "2026-12-14",
+                          "fecha": "lunes 14 de diciembre de 2026",
+                          "available_times": [
+                            "09:00",
+                            "11:00",
+                            "12:00",
+                            "13:00",
+                            "14:00",
+                            "15:00",
+                            "16:00"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "agente_citas",
+                "content": {
+                  "role": "model",
+                  "parts": [
+                    {
+                      "text": "¡Claro! El lunes 14 de diciembre tengo disponibles: 09:00, 11:00, 12:00, 13:00, 14:00, 15:00 y 16:00. ¿Cuál prefieres?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "turn_index": 1,
+            "events": [
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "A las 11, por favor"
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "agente_citas",
+                "content": {
+                  "role": "model",
+                  "parts": [
+                    {
+                      "text": "Perfecto. ¿Me compartes tu nombre completo y el motivo de la cita?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "turn_index": 2,
+            "events": [
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "Soy Paciente Eval, es para una revisión general"
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "agente_citas",
+                "content": {
+                  "role": "model",
+                  "parts": [
+                    {
+                      "text": "Este es el resumen de tu cita:\n- Paciente: Paciente Eval\n- Fecha: lunes 14 de diciembre de 2026\n- Hora: 11:00\n- Motivo: revisión general\n¿Confirmas?"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "turn_index": 3,
+            "events": [
+              {
+                "author": "user",
+                "content": {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "Sí, confirmo"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       }
     }
   ]

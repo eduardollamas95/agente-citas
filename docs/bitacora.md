@@ -3,7 +3,7 @@
 ## Estado actual
 - **Fase activa:** 1 – Agente (Meta en paralelo por el usuario)
 - **Rama activa:** fase-1-agente
-- **Siguiente paso:** Aprobar spec `.agents-cli-spec.md` → scaffold.
+- **Siguiente paso:** Aprobar despliegue a Agent Runtime (merge a develop → main) y desplegar.
 - **Bloqueos:** ninguno.
 
 ## Checklist por fase
@@ -20,13 +20,13 @@
 - [x] Pendientes §9: L-V, America/Mazatlan (Culiacán), anticipación mín. 24 h, consultorio "Dentistika" (dirección/teléfono ficticios). Supuestos: máx. 30 días, sin festivos
 
 ### Fase 1 – Agente (rama `fase-1-agente`)
-- [ ] Spec `.agents-cli-spec.md` aprobada
-- [ ] Scaffold con agents-cli (`agent/`, ADK Python, target Agent Runtime)
+- [x] Spec `.agents-cli-spec.md` aprobada (movida a `agent/`)
+- [x] Scaffold con agents-cli (`agent/`, ADK Python, target Agent Runtime)
 - [x] SA `agente-citas-sa` creada (TokenCreator para el usuario)
 - [x] Calendario compartido con la SA
-- [ ] Tools: `get_availability`, `book_appointment`, `clinic_info` + tests
-- [ ] Prompt/instrucción del agente
-- [ ] Evals con umbral acordado
+- [x] Tools: `get_availability`, `book_appointment`, `clinic_info` + 24 tests unitarios
+- [x] Prompt/instrucción del agente (fecha actual inyectada)
+- [x] Evals: principal 3/3 (1.00), reglas 4/4 (1.00)
 - [ ] Despliegue a Agent Runtime (con aprobación)
 
 ### Fase 2 – Gateway WhatsApp (rama `fase-2-gateway`)
@@ -52,3 +52,12 @@
 - Borrador de spec en `.agents-cli-spec.md` (pendiente aprobación).
 - ADC corregido (cuenta personal, quota project `citas-medicas-516517`).
 - CALENDAR_ID: `6a203ebe0592f00e0e0f672b43c5a44445828fe4fa5f4ceb4cf371ac8b0d77b6@group.calendar.google.com` (TZ America/Mazatlan). SA verificada con lectura y escritura.
+
+### 2026-12-02 – Sesión 1 (Fase 1)
+- Scaffold `agent/` (adk_python, agent_runtime, identidad SA). Modelo `gemini-3.8-flash`.
+- Código: `config.py`, `scheduling.py` (reglas puras), `calendar_client.py` (REST + impersonación de SA), `tools.py`.
+- E2E local: agendó cita real "Juan Pérez Prueba" lun 7-dic 10:00 (queda en el calendario como evidencia).
+- Venv movido a `~/.venvs/agente-citas-agent` (`UV_PROJECT_ENVIRONMENT`): en `/mnt/c` el servidor tardaba >30 s.
+- Evals: se otorgó `roles/aiplatform.user` al service agent `gcp-sa-vertex-eval` (403 en autorater).
+  `multi_turn_task_success` da 500 en casos sin tool calls y asume que el objetivo es reservar → casos de reglas en suite aparte con juez local.
+- Nota: casos de eval con fecha fija 2026-12-14; actualizar cuando caduque.
