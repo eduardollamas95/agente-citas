@@ -37,6 +37,9 @@ def _no_op_instrumentor_builder(project_id: str) -> None:
     return None
 
 
+warm_runtime = None  # get_runtime de la app servida; lo usa el warm-up
+
+
 def attach_reasoning_engine_routes(app: FastAPI) -> None:
     """Register reasoning_engine routes that dispatch to an AdkApp."""
     runtime: AdkApp | None = None
@@ -75,6 +78,10 @@ def attach_reasoning_engine_routes(app: FastAPI) -> None:
                 detail=f"Unsupported reasoning_engine method: {class_method!r}",
             )
         return getattr(rt, class_method)
+
+    # Expuesto para el warm-up al arrancar (app/app_utils/warmup.py).
+    global warm_runtime
+    warm_runtime = get_runtime
 
     @app.post("/api/stream_reasoning_engine")
     async def stream_query(request: Request) -> responses.StreamingResponse:
