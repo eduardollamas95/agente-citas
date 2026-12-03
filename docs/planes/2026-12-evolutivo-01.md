@@ -18,9 +18,11 @@ Requerimiento: `docs/requerimientos/2026-12-evolutivo-01.md`
 | F1.A1 | Calendar: listar citas futuras por teléfono (`extendedProperties` + `Tel:` en descripción), mover y eliminar eventos; normalización de teléfono a E.164 (521→52) + tests | 3 | ✅ |
 | F1.A2 | Tools `get_my_appointments`, `reschedule_appointment` (mismas reglas, ignora el propio evento al validar empalmes) y `cancel_appointment`; validación de propiedad por teléfono + tests | 5 | ✅ |
 | F1.A3 | Instrucción del agente: flujos de reprogramar y cancelar (confirmar antes de cancelar, ofrecer reprogramar) | 2 | ✅ |
-| F1.A4 | Smoke local mínimo (1–2 `agents-cli run`), deploy del agente (con aprobación) y prueba E2E por WhatsApp (usuario) | 2 | 🔄 |
-| F1.A5 | Backlog: `monitoring.metricWriter` a `agente-citas-sa`, revisar exportación de trazas, logs por etapa en gateway; quitar métricas gestionadas de `eval_config.yaml` | 3 | 🔄 |
+| F1.A4 | Smoke local mínimo (1–2 `agents-cli run`), deploy del agente (con aprobación) y prueba E2E por WhatsApp (usuario) | 2 | ✅ |
+| F1.A5 | Backlog: `monitoring.metricWriter` a `agente-citas-sa`, revisar exportación de trazas, logs por etapa en gateway; quitar métricas gestionadas de `eval_config.yaml` (pendiente: verificar trazas en Cloud Trace) | 3 | 🔄 |
 | F1.A6 | Warm-up: inicializar el agente (sesiones, modelo, Calendar) al arrancar la instancia, no en el 1.er mensaje; se despliega con F1.A4 | 3 | ✅ |
+
+**Estado:** ✅ cerrada 2026-12-03 (v1.1.0 desplegada; E2E del usuario OK).
 
 **Criterio de listo:** por WhatsApp se reprograma y cancela una cita y se refleja en Calendar; un número no ve ni modifica citas de otro; tests unitarios en verde.
 

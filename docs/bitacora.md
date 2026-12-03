@@ -1,9 +1,10 @@
 # Bitácora del proyecto
 
 ## Estado actual
-- **Fase activa:** ninguna — **Demo completo (Fases 0, 1 y 2 cerradas, 2026-12-02)**
-- **Rama activa:** develop (sincronizada con main)
-- **Siguiente paso:** elegir del *Backlog* abajo.
+- **Evolutivo activo:** 01 – Reprogramar/cancelar y recordatorio 48 h. Plan: `docs/planes/2026-12-evolutivo-01.md` (requerimiento en `docs/requerimientos/`).
+- **Fase:** F1 ✅ cerrada (v1.1.0 desplegada 2026-12-03). Siguiente: **F2 – Recordatorio 48 h**.
+- **Rama activa:** develop (main = v1.1.0). Ramas de fase: `fase/N-<nombre>`.
+- **Siguiente paso:** verificar trazas en Cloud Trace (pendiente de F1.A5) y arrancar F2.A1 (plantilla Meta).
 - **Bloqueos:** ninguno.
 
 ## Recursos desplegados (dev)
@@ -22,18 +23,15 @@
 
 ## Backlog / próximos pasos (priorizar en la siguiente sesión)
 **Pendientes técnicos**
-1. Warm-up del agente: inicializar `AdkApp`/sesiones al arrancar (1.er mensaje ~30–50 s en frío).
-2. Cachear `session_id` por teléfono en el gateway (ahorra ~0.4 s por mensaje).
-3. Trazas incompletas en Cloud Trace (solo 1 de 5) + `roles/monitoring.metricWriter` a `agente-citas-sa` (error 403 de métricas).
-4. Logs de tiempo por etapa en gateway/tools (instrumentación para diagnóstico fino).
-5. Dedupe en memoria obliga a `max-instances=1` (429 en callbacks de estado de Meta) → Firestore o ignorar `statuses` antes de encolar si se escala.
-6. Casos de eval con fecha fija 2026-12-14: actualizar cuando caduque.
-7. Opcional: reducir memoria del agente a 2 GiB (menor costo si se usa instancia mínima).
+1. Trazas incompletas en Cloud Trace (solo 1 de 5): verificar tras v1.1.0 (`metricWriter` ya otorgado).
+2. Descartado por ahora: cachear `session_id` en el gateway; escalar el gateway (dedupe en Firestore).
+3. Sin evals automatizadas por decisión del usuario (costos); casos con fecha fija 2026-12-14 quedan sin uso.
+4. Opcional: reducir memoria del agente a 2 GiB.
 
 **Por decidir con el usuario**
-- Instancia mínima en horario hábil (Cloud Scheduler) vs. siempre en frío.
+- Decidido: min instances 0 y datos de prueba por ahora.
 - Datos reales del consultorio (dirección/teléfono son ficticios) y días festivos.
-- Evolutivos del requerimiento: cancelar/reprogramar, recordatorios, seguridad Fase 2 (rate limit por número, guardrails anti prompt-injection, filtrado de PII en logs).
+- Seguridad Fase 2 del requerimiento base (rate limit por número, guardrails anti prompt-injection, filtrado de PII en logs).
 - Paso a producción: número real de WhatsApp (verificación del negocio en Meta), CI/CD, alerta de presupuesto en Billing.
 
 **Datos de prueba en el calendario**: cita "Juan Pérez Prueba" (lun 7-dic 10:00) y las creadas por WhatsApp; borrar manualmente si se requiere (las "Paciente Eval" con `agent/scripts/cleanup_eval_events.py`).
@@ -77,6 +75,14 @@
 - ✅ **Fase 2 cerrada**
 
 ## Registro de sesiones
+_Entradas nuevas al inicio de esta sección._
+
+## 2026-12-03 – Evolutivo 01 · F1 Reprogramar y cancelar
+**Rama:** fase/1-reprogramar-cancelar (merge a develop y main, tag v1.1.0)
+**Hecho:** plan del evolutivo aprobado (45.6 h); F1.A1–A4 y A6: tools `get_my_appointments`, `reschedule_appointment`, `cancel_appointment` con validación de propiedad por teléfono; warm-up del agente al arrancar (sin llamadas al modelo); logs de tiempo por etapa en gateway; `monitoring.metricWriter` a `agente-citas-sa`; 53 + 15 tests unitarios; smoke contra Calendar real sin LLM. Desplegados agente y gateway. E2E del usuario: cancelación OK, otro número no ve citas ajenas.
+**Decisiones:** costo de Vertex del 2026-12-03 (~$80) vino de métricas gestionadas de eval (`gemini-3.1-pro` + `gemini-3-flash`); se quitaron de `eval_config.yaml` y no se corren evals sin autorización. Skills del proyecto en `.claude/skills/` (bitacora, git-estandar, plan-fases). Con min 1 la respuesta fue notablemente más rápida; se deja min 0.
+**Bloqueos / pendientes:** verificar trazas en Cloud Trace (F1.A5).
+**Siguiente paso:** F2.A1 – plantilla de recordatorio en Meta.
 
 ### 2026-12-02 – Sesión 1
 - Verificada autenticación gcloud y proyecto.
