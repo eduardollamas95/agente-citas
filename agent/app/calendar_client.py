@@ -19,6 +19,10 @@ class CalendarError(RuntimeError):
     """Fallo al consultar o escribir en el calendario."""
 
 
+class EventNotFound(CalendarError):
+    """El evento no existe o fue eliminado."""
+
+
 @lru_cache(maxsize=1)
 def _session() -> AuthorizedSession:
     if not config.calendar_id():
@@ -40,6 +44,8 @@ def _call(method: str, path: str, **kwargs) -> dict:
         raise
     except Exception as exc:  # red, auth
         raise CalendarError(f"Calendario inaccesible: {exc}") from exc
+    if resp.status_code in (404, 410):
+        raise EventNotFound(f"Calendar API {resp.status_code}")
     if resp.status_code >= 400:
         raise CalendarError(f"Calendar API {resp.status_code}: {resp.text[:200]}")
     return resp.json() if resp.content else {}
@@ -72,4 +78,58 @@ def create_event(
         "end": {"dateTime": end.isoformat(), "timeZone": str(config.TZ)},
         "extendedProperties": {"private": private},
     }
-    return _call("POST", f"/calendars/{quote(config.calendar_id())}/events", json=body)
+    return _call("POST", _events_path(), json=body)
+
+
+def _events_path(event_id: str = "") -> str:
+    path = f"/calendars/{quote(config.calendar_id())}/events"
+    return f"{path}/{quote(event_id)}" if event_id else path
+
+
+def list_events(start: dt.datetime, end: dt.datetime) -> list[dict]:
+    """Eventos (instancias individuales) que se traslapan con [start, end)."""
+    params = {
+        "timeMin": start.isoformat(),
+        "timeMax": end.isoformat(),
+        "singleEvents": "true",
+        "orderBy": "startTime",
+        "maxResults": 250,
+    }
+    return _call("GET", _events_path(), params=params).get("items", [])
+
+
+def get_event(event_id: str) -> dict:
+    event = _call("GET", _events_path(event_id))
+    if event.get("status") == "cancelled":
+        raise EventNotFound("Evento eliminado")
+    return event
+
+
+def patch_event(event_id: str, body: dict) -> dict:
+    return _call("PATCH", _events_path(event_id), json=body)
+
+
+def delete_event(event_id: str) -> None:
+    _call("DELETE", _events_path(event_id))
+
+
+def event_interval(event: dict) -> tuple[dt.datetime, dt.datetime]:
+    """Inicio y fin de un evento con hora o de día completo (en la TZ del consultorio)."""
+    def parse(edge: dict) -> dt.datetime:
+        if "dateTime" in edge:
+            return dt.datetime.fromisoformat(edge["dateTime"])
+        return dt.datetime.combine(dt.date.fromisoformat(edge["date"]), dt.time(), tzinfo=config.TZ)
+    return parse(event["start"]), parse(event["end"])
+
+
+def busy_intervals_excluding(
+    start: dt.datetime, end: dt.datetime, event_id: str
+) -> list[tuple[dt.datetime, dt.datetime]]:
+    """Ocupación en [start, end) sin contar el evento `event_id` (para reprogramar)."""
+    return [
+        event_interval(e)
+        for e in list_events(start, end)
+        if e.get("id") != event_id
+        and e.get("status") != "cancelled"
+        and e.get("transparency") != "transparent"
+    ]

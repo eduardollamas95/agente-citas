@@ -97,8 +97,10 @@ async def handle_message(msg: whatsapp.IncomingMessage) -> None:
     s = get_settings()
     lock = State.locks.setdefault(msg.phone, asyncio.Lock())
     async with lock:  # un mensaje a la vez por paciente (misma sesión)
+        t0 = time.perf_counter()
         await whatsapp.mark_read_typing(State.http, token=s.whatsapp_token, phone_number_id=s.phone_number_id,
                                         version=s.graph_api_version, message_id=msg.message_id)
+        t_typing = time.perf_counter()
         if msg.type != "text" or not msg.text:
             reply = ONLY_TEXT
         else:
@@ -107,6 +109,9 @@ async def handle_message(msg: whatsapp.IncomingMessage) -> None:
             except Exception:
                 log.exception("Error invocando al agente (msg %s)", msg.message_id)
                 reply = FALLBACK
+        t_agent = time.perf_counter()
         await whatsapp.send_text(State.http, token=s.whatsapp_token, phone_number_id=s.phone_number_id,
                                  version=s.graph_api_version, to=msg.phone, body=reply)
-        log.info("Respondido msg %s", msg.message_id)
+        t_end = time.perf_counter()
+        log.info("Respondido msg %s timing: typing=%.2fs agente=%.2fs envio=%.2fs total=%.2fs",
+                 msg.message_id, t_typing - t0, t_agent - t_typing, t_end - t_agent, t_end - t0)
