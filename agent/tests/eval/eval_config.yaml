@@ -1,12 +1,11 @@
-metrics_to_run:
-  - multi_turn_task_success
-  - multi_turn_tool_use_quality
+# Sin métricas gestionadas de Vertex (multi_turn_task_success / multi_turn_tool_use_quality):
+# usan gemini-3.1-pro + gemini-3-flash como juez/simulador y fueron ~95 % del costo (2026-12-03).
+# Solo jueces locales con el modelo del agente. Ver CLAUDE.md, "Control de costos".
+metrics_to_run: []
 
 # Fail `agents-cli eval run` (exit 1) when a metric's mean score drops below
 # its threshold. Set it once you know the bar this agent must meet.
-thresholds:
-  multi_turn_task_success: 0.8
-  multi_turn_tool_use_quality: 0.8
+thresholds: {}
 
 custom_metrics:
   # Default: local LLM-as-judge (see response_quality.py). Runs in-process via
