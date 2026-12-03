@@ -2,11 +2,15 @@
 
 import datetime as dt
 import json
+import logging
+import time
 from typing import Protocol
 
 import google.auth
 import google.auth.transport.requests
 import httpx
+
+log = logging.getLogger("gateway.agent")
 
 SESSION_TTL = dt.timedelta(hours=24)  # pasado este tiempo se inicia conversación nueva
 TIMEOUT = httpx.Timeout(120.0)
@@ -80,7 +84,9 @@ class RemoteAgentClient:
         return created["id"]
 
     async def ask(self, user_id: str, text: str) -> str:
+        t0 = time.perf_counter()
         sid = await self._session_id(user_id)
+        t_session = time.perf_counter() - t0
         events = []
         async with self.http.stream(
             "POST", f"{self.url}:streamQuery", headers=self._headers(), timeout=TIMEOUT,
@@ -91,4 +97,6 @@ class RemoteAgentClient:
             async for line in resp.aiter_lines():
                 if line.strip():
                     events.append(json.loads(line))
+        log.info("timing agente: sesion=%.2fs stream=%.2fs eventos=%d",
+                 t_session, time.perf_counter() - t0 - t_session, len(events))
         return final_text(events)

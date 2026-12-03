@@ -4,8 +4,8 @@ import datetime as dt
 
 from google.adk.tools import ToolContext
 
-from app import calendar_client, config, scheduling
-from app.calendar_client import CalendarError
+from app import calendar_client, config, phones, scheduling
+from app.calendar_client import CalendarError, EventNotFound
 from app.scheduling import WEEKDAYS_ES, RuleError
 
 MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
@@ -78,7 +78,7 @@ def book_appointment(date: str, time: str, patient_name: str, reason: str,
             summary=f"Cita – {patient_name}",
             description=f"Paciente: {patient_name}\nTeléfono: {phone}\nMotivo: {reason}",
             private={"patient_name": patient_name, "phone": phone, "reason": reason,
-                     "source": "whatsapp-agent"},
+                     "source": "whatsapp-agent", "booked_at": _now().isoformat()},
         )
     except RuleError as exc:
         return {"error": str(exc)}
@@ -86,6 +86,110 @@ def book_appointment(date: str, time: str, patient_name: str, reason: str,
         return {"error": "No se pudo registrar la cita en este momento. Intenta más tarde."}
     return {"status": "confirmed", "event_id": event.get("id"), "fecha": _human_date(day),
             "hora": start.strftime("%H:%M"), "paciente": patient_name, "motivo": reason}
+
+
+NOT_FOUND = "No encontré esa cita entre las citas de tu número. Consulta tus citas de nuevo."
+NO_PHONE = "No se pudo identificar tu número de WhatsApp."
+
+
+def _summary(event: dict) -> dict:
+    start, _ = calendar_client.event_interval(event)
+    start = start.astimezone(config.TZ)
+    private = (event.get("extendedProperties") or {}).get("private") or {}
+    return {"event_id": event.get("id"), "fecha": _human_date(start.date()),
+            "date": start.date().isoformat(), "hora": start.strftime("%H:%M"),
+            "paciente": private.get("patient_name") or event.get("summary", ""),
+            "motivo": private.get("reason", "")}
+
+
+def _own_future_event(event_id: str, user_phone: str) -> dict:
+    """Evento del remitente y aún no iniciado; si no, EventNotFound (sin revelar citas ajenas)."""
+    event = calendar_client.get_event((event_id or "").strip())
+    start, _ = calendar_client.event_interval(event)
+    if not phones.owns(event, user_phone) or start <= _now():
+        raise EventNotFound("Cita ajena, pasada o inexistente")
+    return event
+
+
+def get_my_appointments(tool_context: ToolContext) -> dict:
+    """Lista las citas futuras del paciente (identificado por su número de WhatsApp).
+
+    Returns:
+        Citas futuras con event_id, fecha, hora y motivo, o un error.
+    """
+    user_phone = str(tool_context.user_id or "")
+    if not phones.normalize(user_phone):
+        return {"error": NO_PHONE}
+    now = _now()
+    try:
+        events = calendar_client.list_events(now, now + dt.timedelta(days=config.MAX_DAYS_AHEAD + 1))
+    except CalendarError:
+        return {"error": "No se pudo consultar la agenda en este momento. Intenta más tarde."}
+    mine = [_summary(e) for e in events
+            if e.get("status") != "cancelled" and phones.owns(e, user_phone)
+            and calendar_client.event_interval(e)[0] > now]
+    return {"appointments": mine} if mine else {"appointments": [], "nota": "No tienes citas próximas."}
+
+
+def reschedule_appointment(event_id: str, new_date: str, new_time: str,
+                           tool_context: ToolContext) -> dict:
+    """Mueve una cita del paciente a otra fecha y hora, tras su confirmación.
+
+    Args:
+        event_id: ID de la cita (de get_my_appointments).
+        new_date: Nueva fecha en formato AAAA-MM-DD.
+        new_time: Nueva hora de inicio en formato HH:MM (en punto, 09:00 a 17:00).
+
+    Returns:
+        La cita con su nueva fecha y hora, o un error explicando por qué no se pudo mover.
+    """
+    user_phone = str(tool_context.user_id or "")
+    if not phones.normalize(user_phone):
+        return {"error": NO_PHONE}
+    try:
+        day = scheduling.parse_date(new_date)
+        start = scheduling.slot_start(day, scheduling.parse_time(new_time))
+        scheduling.validate_slot(start, _now())
+        end = start + dt.timedelta(minutes=config.APPOINTMENT_MINUTES)
+        event = _own_future_event(event_id, user_phone)
+        if scheduling.overlaps(start, calendar_client.busy_intervals_excluding(start, end, event["id"])):
+            return {"error": "Ese horario ya está ocupado. Consulta de nuevo la disponibilidad."}
+        updated = calendar_client.patch_event(event["id"], {
+            "start": {"dateTime": start.isoformat(), "timeZone": str(config.TZ)},
+            "end": {"dateTime": end.isoformat(), "timeZone": str(config.TZ)},
+            # Nuevo horario: el recordatorio y la confirmación se reinician.
+            "extendedProperties": {"private": {"booked_at": _now().isoformat(),
+                                               "reminder_sent": "false", "status": "rescheduled"}},
+        })
+    except RuleError as exc:
+        return {"error": str(exc)}
+    except EventNotFound:
+        return {"error": NOT_FOUND}
+    except CalendarError:
+        return {"error": "No se pudo mover la cita en este momento. Intenta más tarde."}
+    return {"status": "rescheduled", **_summary(updated)}
+
+
+def cancel_appointment(event_id: str, tool_context: ToolContext) -> dict:
+    """Cancela (elimina) una cita del paciente, solo tras su confirmación explícita.
+
+    Args:
+        event_id: ID de la cita (de get_my_appointments).
+
+    Returns:
+        Confirmación de la cancelación o un error.
+    """
+    user_phone = str(tool_context.user_id or "")
+    if not phones.normalize(user_phone):
+        return {"error": NO_PHONE}
+    try:
+        event = _own_future_event(event_id, user_phone)
+        calendar_client.delete_event(event["id"])
+    except EventNotFound:
+        return {"error": NOT_FOUND}
+    except CalendarError:
+        return {"error": "No se pudo cancelar la cita en este momento. Intenta más tarde."}
+    return {"status": "cancelled", **_summary(event)}
 
 
 def clinic_info() -> dict:
